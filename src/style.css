@@ -25,18 +25,20 @@ button:focus-visible { outline: 3px solid #91bdad; outline-offset: 2px; }
 .file-name { min-width: 0; max-width: min(28vw, 360px); overflow: hidden; color: #59625d; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .status { min-width: 0; flex: 1; overflow: hidden; color: #748079; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .status-error { color: #aa5144; }
-.progress-inline { width: clamp(72px, 12vw, 150px); flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
-.progress-track { position: relative; height: 5px; flex: 1; overflow: hidden; border-radius: 999px; background: #e3e8e3; }
-.progress-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--green); transition: width 180ms ease; }
-.progress-fill.is-indeterminate { width: 34%; animation: progress-slide 1.15s ease-in-out infinite alternate; }
-.progress-value { min-width: 28px; color: #64736b; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
-@keyframes progress-slide { from { transform: translateX(-8%); } to { transform: translateX(205%); } }
 
 .pdf-pair { min-height: 0; flex: 1; display: flex; gap: 12px; overflow: hidden; padding: 12px; background: #e9ebe8; }
-.pdf-view { min-width: 0; min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); background: #f5f6f3; }
+.pdf-view { position: relative; min-width: 0; min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); background: #f5f6f3; }
 .pdf-scroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 16px 10px 22px; background: #eef0ed; }
 .viewer-empty { min-height: 180px; display: flex; align-items: center; justify-content: center; padding: 18px; color: #78847d; font-size: 15px; font-weight: 600; text-align: center; }
 .viewer-error { color: #aa5144; }
+.viewer-progress { position: absolute; z-index: 2; top: 14px; right: 14px; width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid #dfe5df; border-radius: 50%; background: rgb(251 252 249 / 94%); box-shadow: 0 1px 5px rgb(38 48 42 / 14%); }
+.progress-ring { width: 44px; height: 44px; overflow: visible; transform: rotate(-90deg); }
+.progress-ring-track, .progress-ring-value { fill: none; stroke-width: 4; }
+.progress-ring-track { stroke: #dce5dd; }
+.progress-ring-value { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 106.8; transition: stroke-dashoffset 180ms ease; }
+.progress-ring-value.is-indeterminate { stroke-dasharray: 29 78; transform-origin: center; animation: progress-spin 1.1s linear infinite; }
+.progress-ring-label { position: absolute; color: #38584d; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes progress-spin { to { transform: rotate(360deg); } }
 .pdf-page { position: relative; width: 100%; margin: 0 auto 16px; overflow: hidden; background: #fff; box-shadow: 0 1px 5px rgb(38 48 42 / 14%); }
 .pdf-page canvas { display: block; max-width: 100%; margin: 0 auto; background: #fff; }
 .page-number { position: absolute; right: 8px; bottom: 7px; padding: 2px 5px; border-radius: 3px; color: #6c756f; background: rgb(255 255 255 / 82%); font-size: 9px; }
@@ -45,7 +47,6 @@ button:focus-visible { outline: 3px solid #91bdad; outline-offset: 2px; }
   .toolbar { height: auto; min-height: 50px; flex: 0 0 auto; flex-wrap: wrap; gap: 7px; padding: 8px 9px; }
   .file-name { max-width: calc(100vw - 20px); flex: 1 1 100%; order: 4; }
   .status { flex: 1 1 calc(100% - 100px); order: 3; }
-  .progress-inline { width: 88px; order: 5; }
   .download-button { margin-left: auto; }
   .pdf-pair { gap: 7px; padding: 7px; }
   .pdf-scroll { padding: 10px 5px 16px; }

@@ -13,6 +13,9 @@ const props = defineProps<{
   label: string
   url: string
   fileName: string
+  isBusy: boolean
+  progress: string
+  progressPercent: number | null
   scrollCommand: { progress: number; sequence: number } | null
 }>()
 const emit = defineEmits<{
@@ -232,6 +235,29 @@ onBeforeUnmount(() => {
         <canvas :ref="(element) => setCanvas(page.pageNumber, element as Element | null)" />
         <span class="page-number">{{ page.pageNumber }}</span>
       </article>
+    </div>
+    <div
+      v-if="isBusy"
+      class="viewer-progress"
+      role="progressbar"
+      :aria-label="progress || '翻訳の進行状況'"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      :aria-valuenow="progressPercent ?? undefined"
+      :aria-valuetext="progressPercent === null ? '処理中' : `${Math.round(progressPercent)}%`"
+    >
+      <svg class="progress-ring" viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="progress-ring-track" cx="22" cy="22" r="17" />
+        <circle
+          class="progress-ring-value"
+          :class="{ 'is-indeterminate': progressPercent === null }"
+          cx="22"
+          cy="22"
+          r="17"
+          :style="progressPercent === null ? undefined : { strokeDashoffset: `${106.8 * (1 - progressPercent / 100)}` }"
+        />
+      </svg>
+      <span class="progress-ring-label">{{ progressPercent === null ? '…' : `${Math.round(progressPercent)}%` }}</span>
     </div>
   </section>
 </template>
