@@ -15,7 +15,7 @@ button { font: inherit; }
 button:focus-visible { outline: 3px solid #91bdad; outline-offset: 2px; }
 
 .app-shell { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-.toolbar { z-index: 1; min-height: 58px; flex: 0 0 58px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #fbfbf9; }
+.toolbar { z-index: 1; min-height: 50px; flex: 0 0 50px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #fbfbf9; }
 .file-input { display: none; }
 .action-button { height: 34px; flex: 0 0 auto; padding: 0 13px; border: 1px solid #d3dbd5; border-radius: 6px; color: #38584d; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 .action-button:hover:not(:disabled) { border-color: #85ad9b; background: #f4f8f4; }
@@ -25,31 +25,29 @@ button:focus-visible { outline: 3px solid #91bdad; outline-offset: 2px; }
 .file-name { min-width: 0; max-width: min(28vw, 360px); overflow: hidden; color: #59625d; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .status { min-width: 0; flex: 1; overflow: hidden; color: #748079; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .status-error { color: #aa5144; }
-.progress-row { min-height: 28px; flex: 0 0 28px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #fbfbf9; }
+.progress-inline { width: clamp(72px, 12vw, 150px); flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
 .progress-track { position: relative; height: 5px; flex: 1; overflow: hidden; border-radius: 999px; background: #e3e8e3; }
 .progress-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--green); transition: width 180ms ease; }
 .progress-fill.is-indeterminate { width: 34%; animation: progress-slide 1.15s ease-in-out infinite alternate; }
-.progress-value { min-width: 34px; color: #64736b; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+.progress-value { min-width: 28px; color: #64736b; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
 @keyframes progress-slide { from { transform: translateX(-8%); } to { transform: translateX(205%); } }
 
 .pdf-pair { min-height: 0; flex: 1; display: flex; gap: 12px; overflow: hidden; padding: 12px; background: #e9ebe8; }
 .pdf-view { min-width: 0; min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); background: #f5f6f3; }
-.view-label { height: 34px; flex: 0 0 34px; display: flex; align-items: center; padding: 0 13px; border-bottom: 1px solid #dfe2dd; color: #59655f; background: #fbfcf9; font-size: 11px; font-weight: 600; }
 .pdf-scroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: 16px 10px 22px; background: #eef0ed; }
-.viewer-empty { min-height: 180px; display: flex; align-items: center; justify-content: center; padding: 18px; color: #8a938d; font-size: 12px; text-align: center; }
+.viewer-empty { min-height: 180px; display: flex; align-items: center; justify-content: center; padding: 18px; color: #78847d; font-size: 15px; font-weight: 600; text-align: center; }
 .viewer-error { color: #aa5144; }
 .pdf-page { position: relative; width: 100%; margin: 0 auto 16px; overflow: hidden; background: #fff; box-shadow: 0 1px 5px rgb(38 48 42 / 14%); }
 .pdf-page canvas { display: block; max-width: 100%; margin: 0 auto; background: #fff; }
 .page-number { position: absolute; right: 8px; bottom: 7px; padding: 2px 5px; border-radius: 3px; color: #6c756f; background: rgb(255 255 255 / 82%); font-size: 9px; }
 
 @media (max-width: 760px) {
-  .toolbar { height: auto; min-height: 58px; flex: 0 0 auto; flex-wrap: wrap; gap: 8px; padding: 9px 10px; }
-  .file-name { max-width: calc(100vw - 24px); order: 3; }
-  .status { flex: 1 1 100%; order: 4; }
+  .toolbar { height: auto; min-height: 50px; flex: 0 0 auto; flex-wrap: wrap; gap: 7px; padding: 8px 9px; }
+  .file-name { max-width: calc(100vw - 20px); flex: 1 1 100%; order: 4; }
+  .status { flex: 1 1 calc(100% - 100px); order: 3; }
+  .progress-inline { width: 88px; order: 5; }
   .download-button { margin-left: auto; }
-  .progress-row { padding: 0 10px; }
   .pdf-pair { gap: 7px; padding: 7px; }
-  .view-label { height: 31px; flex-basis: 31px; padding: 0 9px; }
   .pdf-scroll { padding: 10px 5px 16px; }
   .pdf-page { margin-bottom: 10px; }
 }

@@ -248,27 +248,26 @@ onBeforeUnmount(() => {
       <button v-else class="action-button download-button" type="button" disabled>
         {{ isBusy ? '処理中…' : 'アップロード後に自動翻訳' }}
       </button>
-    </header>
-
-    <div
-      v-if="isBusy || translationComplete"
-      class="progress-row"
-      role="progressbar"
-      :aria-label="progress || '翻訳の進行状況'"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="progressPercent ?? undefined"
-      :aria-valuetext="progressPercent === null ? '処理中' : `${Math.round(progressPercent)}%`"
-    >
-      <div class="progress-track">
-        <span
-          class="progress-fill"
-          :class="{ 'is-indeterminate': progressPercent === null }"
-          :style="progressPercent === null ? undefined : { width: `${progressPercent}%` }"
-        />
+      <div
+        v-if="isBusy"
+        class="progress-inline"
+        role="progressbar"
+        :aria-label="progress || '翻訳の進行状況'"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="progressPercent ?? undefined"
+        :aria-valuetext="progressPercent === null ? '処理中' : `${Math.round(progressPercent)}%`"
+      >
+        <div class="progress-track">
+          <span
+            class="progress-fill"
+            :class="{ 'is-indeterminate': progressPercent === null }"
+            :style="progressPercent === null ? undefined : { width: `${progressPercent}%` }"
+          />
+        </div>
+        <span v-if="progressPercent !== null" class="progress-value">{{ Math.round(progressPercent) }}%</span>
       </div>
-      <span v-if="progressPercent !== null" class="progress-value">{{ Math.round(progressPercent) }}%</span>
-    </div>
+    </header>
 
     <section class="pdf-pair" aria-label="原文と翻訳PDF">
       <PdfViewer

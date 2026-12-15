@@ -216,9 +216,8 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="pdf-view" :aria-label="`${label}PDFビューア`">
-    <div class="view-label">{{ label }}</div>
     <div ref="viewer" class="pdf-scroll" @scroll.passive="onScroll">
-      <div v-if="!url && !isLoading" class="viewer-empty">PDFを選択するとここに表示されます</div>
+      <div v-if="!url && !isLoading" class="viewer-empty">{{ label }}</div>
       <div v-if="isLoading" class="viewer-empty">PDFを読み込んでいます…</div>
       <div v-if="loadError" class="viewer-empty viewer-error" role="status">{{ loadError }}</div>
       <article
