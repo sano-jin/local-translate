@@ -2,3 +2,7 @@ node_modules/
 dist/
 .DS_Store
 *.tsbuildinfo
+
+# Local test PDFs
+/*.[pP][dD][fF]
+/tests/**/*.[pP][dD][fF]

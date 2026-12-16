@@ -3,6 +3,7 @@ import {
   type PDFFont, type PDFPage, PDFPageEmbedder, PDFStream, popGraphicsState, pushGraphicsState, rectangle,
   fill, setFillingRgbColor, setFontAndSize, setTextMatrix, showText,
 } from 'pdf-lib'
+import { overlayPadding, separateParagraphs } from './paragraphBounds'
 import { sameCellValues } from './translation'
 import fontkit from '@pdf-lib/fontkit'
 import fallbackUrl from 'pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url'
@@ -192,7 +193,7 @@ function createTranslationOverlay(
 ) {
   if (paragraph.isTable && !sameCellValues(paragraph.text, paragraph.translated)) return null
   // 表では罫線や隣の数値を隠さないよう、元の文字領域の外へ広げない。
-  const padding = paragraph.isTable ? 0 : paragraph.fontSize * 0.035
+  const padding = overlayPadding(paragraph)
   const width = paragraph.isTable ? paragraph.width : Math.max(paragraph.width + paragraph.fontSize * 0.08, paragraph.fontSize)
   const height = Math.max(paragraph.height + padding * 2, paragraph.fontSize)
   const directionX = Math.cos(paragraph.rotation * Math.PI / 180)
@@ -308,7 +309,9 @@ export async function buildTranslatedPdf(
 
       const translatedPage = translatedByPage.get(pageNumber)
       if (translatedPage) {
-        const formulas = translatedPage.paragraphs.filter(p => p.isFormula).map(p => textBounds(p))
+        const paragraphs = separateParagraphs(translatedPage.paragraphs, RENDER_SCALE,
+          (x, y, w, h) => sampleContext.getImageData(x, y, w, h).data)
+        const formulas = paragraphs.filter(p => p.isFormula).map(p => textBounds(p))
         const outputPage = originalPages[pageNumber - 1]
         let source: PDFName | undefined
         if (translatedPage.paragraphs.some(p => p.inline && p.translated !== p.text)) {
@@ -320,13 +323,13 @@ export async function buildTranslatedPdf(
           }
         }
         const fontKeys = new Map<PDFFont, PDFName>()
-        for (const paragraph of translatedPage.paragraphs) {
+        for (const paragraph of paragraphs) {
           const needsOverlay = (!paragraph.isTable || paragraph.isTableCell)
             && !paragraph.isFormula
             && paragraph.text.trim().length > 0
             && paragraph.translated.trim().length > 0
             && paragraph.text.trim() !== paragraph.translated.trim()
-          const overlay = needsOverlay && (!paragraph.inline || source) && !overlapsNeighborText(paragraph, translatedPage.paragraphs)
+          const overlay = needsOverlay && (!paragraph.inline || source) && !overlapsNeighborText(paragraph, paragraphs)
             ? createTranslationOverlay(sampleContext, paragraph, metrics)
             : null
           if (!overlay) {

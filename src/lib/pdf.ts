@@ -379,7 +379,7 @@ function isMathematicalLine(line: TextLine): boolean {
   if (/[=+−*/^<>≤≥×÷≈≠√∑∫∞∂∇∈∉∝·]/u.test(text)) return true
   if (/[_^]\s*(?:\{[^}]+\}|[A-Za-z0-9])/u.test(text)) return true
   // 関数名のリストを使わず、引数や括弧で構成された独立行を保護する。
-  return /^[A-Za-z]\w*\s*\([^()]*\)[.,;]?$/.test(text)
+  return /^[A-Za-z]\w*\s*\([^()]*\)[.,;]?$/.test(text) && !/\(see\s/i.test(text)
 }
 
 // Reassemble runs on a shared baseline before detecting paragraph breaks.
@@ -574,7 +574,7 @@ function makeParagraphs(lines: TextLine[], rules: TableRegion[], inferred: Table
       const isTable = current.some(line => tableLines.has(line))
       const inline = current.flatMap(line => line.inline ?? [])
       let id = 0
-      paragraphs.push({
+      const paragraph: PositionedParagraph = {
         listMarker: isTable || isCode(current[0]) ? undefined : listMarker(current[0]),
         inline: inline.length ? inline : undefined,
         text: inline.length ? text.replace(/\uFFFC/g, () => 'QZX' + (++id) + 'XZQ') : text,
@@ -588,7 +588,28 @@ function makeParagraphs(lines: TextLine[], rules: TableRegion[], inferred: Table
         isTableCell: isTable && current.every(line => cells.has(line)),
         isCode: current.some(isCode),
         isFormula: current.some(line => isMath(line) || displayQualifiers.has(line)),
-      })
+      }
+      // A drop cap occupies the margin beside the first lines. The body
+      // returns to its left edge below the initial, enclosing both in one box.
+      const initial = paragraphs.at(-1)
+      if (initial && /^[A-Z]$/.test(initial.text) && /^[A-Za-z]/.test(text)
+        && !initial.rotation && !paragraph.rotation && !initial.isFormula && !paragraph.isFormula
+        && !initial.isCode && !paragraph.isCode && !initial.isTable && !isTable
+        && initial.fontSize >= paragraph.fontSize * 1.8 && initial.height < paragraph.height
+        && Math.abs(initial.centerY - initial.height / 2 - normalStart) < paragraph.fontSize * 0.5
+        && Math.abs(initial.centerX - initial.width / 2 - flowStart) < paragraph.fontSize * 0.3
+        && Math.abs(initial.centerX + initial.width / 2 - current[0].flowStart) < paragraph.fontSize * 0.6) {
+        paragraphs.pop()
+        paragraph.text = initial.text + paragraph.text
+        const top = Math.min(normalStart, initial.centerY - initial.height / 2)
+        const bottom = Math.max(normalEnd, initial.centerY + initial.height / 2)
+        const left = Math.min(flowStart, initial.centerX - initial.width / 2)
+        paragraph.height = bottom - top
+        paragraph.centerY = (bottom + top) / 2
+        paragraph.width = flowEnd - left
+        paragraph.centerX = (flowEnd + left) / 2
+      }
+      paragraphs.push(paragraph)
     }
     current = []
   }
