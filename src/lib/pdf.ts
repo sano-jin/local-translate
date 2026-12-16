@@ -14,6 +14,7 @@ export interface FormulaBox {
 }
 
 export interface PositionedParagraph {
+  listMarker?: string
   inline?: FormulaBox[]
   text: string
   centerX: number
@@ -316,6 +317,14 @@ function lineFromItems(items: PositionedItem[]): TextLine {
   }
 }
 
+// PDF.js may emit the bullet in a symbol font, separately from the item text.
+const markerPattern = /^(?:[•◦▪‣●○■–—-]|\d{1,3}\.|(?:\d{1,3}|[a-z])\)|\((?:\d{1,3}|[a-z])\))$/
+
+function listMarker(line: TextLine) {
+  const [first, body] = line.text.split(/\s+/, 2)
+  return body && markerPattern.test(first) ? first : undefined
+}
+
 function makeLines(items: PositionedItem[]): TextLine[] {
   const lines: TextLine[] = []
   let group: PositionedItem[] = []
@@ -337,7 +346,10 @@ function makeLines(items: PositionedItem[]): TextLine[] {
     const alongGap = (item.originX - previous.originX) * previous.dirX + (item.originY - previous.originY) * previous.dirY - previous.width
     const sameLine = sameOrientation && normalGap <= Math.max(item.fontSize, previous.fontSize) * 0.45
     const separateColumn = alongGap > Math.max(item.fontSize * 1.75, 12) || alongGap < -previous.width - item.fontSize
-    if (!sameLine || separateColumn || previous.math !== item.math) flush()
+    if (sameLine && group.length === 1 && markerPattern.test(previous.str.trim())
+      && alongGap >= 0 && alongGap <= item.fontSize * 2.5 && !item.math && !previous.code) {
+      group[0] = { ...previous, math: false, str: previous.str.trim() + ' ' }
+    } else if (!sameLine || separateColumn || previous.math !== item.math) flush()
     group.push(item)
     if (item.hasEOL) flush()
   }
@@ -563,6 +575,7 @@ function makeParagraphs(lines: TextLine[], rules: TableRegion[], inferred: Table
       const inline = current.flatMap(line => line.inline ?? [])
       let id = 0
       paragraphs.push({
+        listMarker: isTable || isCode(current[0]) ? undefined : listMarker(current[0]),
         inline: inline.length ? inline : undefined,
         text: inline.length ? text.replace(/\uFFFC/g, () => 'QZX' + (++id) + 'XZQ') : text,
         centerX: centerFlow * dirX + centerNormal * normalX,
@@ -593,8 +606,15 @@ function makeParagraphs(lines: TextLine[], rules: TableRegion[], inferred: Table
     const aligned = Math.abs(line.flowStart - previous.flowStart) <= Math.max(fontSize * 2.2, 24)
       || Math.min(line.flowEnd, previous.flowEnd) - Math.max(line.flowStart, previous.flowStart) > fontSize * 2
     const newReference = /^\[\d+\]\s/.test(line.text)
-    const headingBoundary = newReference || isHeadingLine(previous) || isHeadingLine(line)
-    const indented = line.flowStart - previous.flowStart > fontSize * 0.8 && /[.!?]$/.test(previous.text)
+    const marker = !isCode(current[0]) && listMarker(current[0])
+    const startsItem = !isCode(line) && listMarker(line)
+    // Hanging indents belong to the item. A return to the outer margin ends it.
+    const leavesItem = marker && line.flowStart < previous.flowStart - fontSize * 0.5
+      && (line.flowStart >= current[0].flowStart || !/[.)]$/.test(marker) || /[.!?;]$/.test(previous.text))
+    const headingBoundary = newReference || startsItem || leavesItem
+      || (!marker && isHeadingLine(previous)) || isHeadingLine(line)
+    const indented = (!marker || previous.flowStart < current[0].flowStart - fontSize * 0.5)
+      && line.flowStart - previous.flowStart > fontSize * 0.8 && /[.!?]$/.test(previous.text)
     // A partial line next to a formula cannot share a rectangular overlay
     // with the next full line. Its bounding box would cover the formula.
     const adjacentFormula = (lines[index - 2]?.items[0].math && !lines[index - 2].inline

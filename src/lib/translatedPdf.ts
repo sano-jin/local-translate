@@ -77,10 +77,12 @@ function layout(metrics: Metrics, paragraph: TranslatedParagraph, width: number,
   let x = 0
   const textWidth = (value: string) => Array.from(value).reduce((sum, char) =>
     sum + (metrics.get(char)?.width ?? Infinity) * size, 0)
+  const indent = paragraph.listMarker ? textWidth(paragraph.listMarker + ' ') : 0
+  if (indent >= width) return null
   const newRow = () => {
     rows.push(row)
     row = { runs: [], height: size * 1.18 }
-    x = 0
+    x = indent
   }
   const text = paragraph.translated.normalize('NFC').replace(/\s+/g, ' ').trim()
   const parts = paragraph.inline ? text.split(/(QZX\d+XZQ)/g) : [text]
@@ -93,16 +95,18 @@ function layout(metrics: Metrics, paragraph: TranslatedParagraph, width: number,
       const chars = typeof unit === 'string' ? Array.from(unit) : [unit]
       if (typeof unit === 'string' && unit.length > 1) {
         const span = textWidth(unit)
-        if (span <= width && x + span > width) newRow()
+        if (span <= width - indent && x + span > width) newRow()
       }
       for (const value of chars) {
         const glyph = typeof value === 'string' ? metrics.get(value) : undefined
         const base = box?.subscript?.base
         const advance = typeof value === 'string' ? (glyph?.width ?? Infinity) * size
           : value.width * scale + (base ? textWidth(base) : size * 0.32)
-        if (advance > width) return null
-        if (value === ' ' && (x === 0 || x + advance > width)) continue
-        if (x + advance > width) newRow()
+        if (value === ' ' && (!row.runs.length || x + advance > width)) continue
+        if (x + advance > width) {
+          if (advance > width - indent) return null
+          newRow()
+        }
         if (typeof value !== 'string') row.height = Math.max(row.height, value.height * scale + size * 0.1)
         const previous = row.runs.at(-1)
         if (typeof value === 'string' && typeof previous?.value === 'string' && previous.font === glyph?.font) {

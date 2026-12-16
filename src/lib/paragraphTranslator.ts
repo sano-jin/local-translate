@@ -3,9 +3,13 @@ import { splitIntoSentences, splitVeryLongPart } from './sentences.ts'
 import { translateMultiplier, translateProse } from './translation.ts'
 
 // 本文と数式入りの段落で、文字数制限と翻訳結果の検査を共有する。
-export function translateParagraph(translator: BrowserTranslator, text: string, boxes?: FormulaBox[]) {
-  if (boxes?.length) return translateWithMath(translator, text, boxes)
-  return translateText(translator, text)
+export async function translateParagraph(translator: BrowserTranslator, text: string, boxes?: FormulaBox[], listMarker?: string): Promise<string> {
+  const prefix = listMarker && text.startsWith(listMarker + ' ') ? listMarker + ' ' : ''
+  const body = text.slice(prefix.length)
+  const translated = boxes?.length
+    ? await translateWithMath(translator, body, boxes)
+    : await translateText(translator, body)
+  return prefix + translated
 }
 
 function translateText(translator: BrowserTranslator, text: string) {
